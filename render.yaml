@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: kebbi-token-api
+    env: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.token_api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+
+  - type: worker
+    name: kebbi-agent-worker
+    env: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    # نربط الايجنت بغرفة ثابتة (تقدر تغيّرها)
+    startCommand: bash -lc "python -m app.agent_worker connect --room $ROOM_NAME --no-watch"
+    envVars:
+      - key: ROOM_NAME
+        value: test123
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AGENT_NAME
+        value: kebbi-ai-agent
+      - key: OPENAI_VOICE
+        value: alloy
